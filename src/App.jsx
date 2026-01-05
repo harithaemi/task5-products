@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import './App.css'
+import { Routes, Route } from 'react-router-dom'
 import MenuBar from './MenuBar'
 import Landingpage from './Landingpage'
 import Products from './Products'
@@ -7,42 +7,83 @@ import CartItems from './CartItems'
 
 function App() {
   const [cartItems, setCartItems] = useState([])
-  const [page, setPage] = useState('products')
 
-  const addToCart = (item) => {
-    const updatedCart = [...cartItems, item]
-    setCartItems(updatedCart)
- 
+  const addToCart = (product) => {
+    const exists = cartItems.find(item => item.id === product.id)
+
+    if (exists) {
+      setCartItems(
+        cartItems.map(item =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        )
+      )
+    } else {
+      setCartItems([...cartItems, { ...product, quantity: 1 }])
+    }
+  }
+
+  const increaseQty = (id) => {
+    setCartItems(
+      cartItems.map(item =>
+        item.id === id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      )
+    )
+  }
+
+  const decreaseQty = (id) => {
+    setCartItems(
+      cartItems.map(item =>
+        item.id === id && item.quantity > 1
+          ? { ...item, quantity: item.quantity - 1 }
+          : item
+      )
+    )
   }
 
   const removeFromCart = (id) => {
-    const updatedCart = cartItems.filter(item => item.id !== id)
-    setCartItems(updatedCart)
+    setCartItems(cartItems.filter(item => item.id !== id))
   }
 
   return (
     <>
-      <MenuBar
-        cartCount={cartItems.length}
-        goToCart={() => setPage('cart')}
-        goToProducts={() => setPage('products')}
-      />
+      <MenuBar cartCount={cartItems.length} />
 
-      {page === 'products' && <Landingpage />}
-
-      {page === 'products' && (
-        <Products addToCart={addToCart}   cartItems={cartItems} />
-      )}
-
-      {page === 'cart' && (
-        <CartItems
-          productslist={cartItems}
-          removeFromCart={removeFromCart}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <>
+              <Landingpage />
+              <Products
+                addToCart={addToCart}
+                cartItems={cartItems}
+                removeFromCart={removeFromCart}
+              />
+            </>
+          }
         />
-      )}
+
+        <Route
+          path="/cart"
+          element={
+            <CartItems
+              cartItems={cartItems}
+              increaseQty={increaseQty}
+              decreaseQty={decreaseQty}
+              removeFromCart={removeFromCart}
+            />
+          }
+        />
+      </Routes>
     </>
   )
 }
 
 export default App
+
+
 
